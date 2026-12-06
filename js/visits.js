@@ -1,13 +1,14 @@
 // Visit CRUD, stored locally via js/store.js (nested inside the client).
 //
 // Data compatibility: readings saved by older versions of the app have no
-// `phase`, `savedAt` or `locked` fields. All three are optional and every
-// reader below treats a missing value as "not set" / "unlocked", so no
-// migration is needed and nothing already saved is ever rewritten.
+// `phase`, `modality`, `savedAt` or `locked` fields. All are optional and
+// every reader below treats a missing value as "not set" / "unlocked", so
+// no migration is needed and nothing already saved is ever rewritten.
 import { store } from './store.js';
 import { CHAKRA_ORDER } from './calculations.js';
 
 export const PHASES = ['before', 'after'];
+export const MODALITIES = ['remote', 'in-person'];
 const PHASE_ORDER = { before: 0, undefined: 1, null: 1, after: 2 };
 
 function findClient(db, clientId) {
@@ -40,7 +41,7 @@ export function getVisit(clientId, visitId) {
 
 /**
  * Creates a visit.
- * @param {{date:string, phase?:'before'|'after', spins:Object<string,string>, diameters?:Object<string,number>, notes?:string}} data
+ * @param {{date:string, phase?:'before'|'after', modality?:'remote'|'in-person', spins:Object<string,string>, diameters?:Object<string,number>, notes?:string}} data
  * @returns {string|null} id of the new visit, or null if the client doesn't exist
  */
 export function createVisit(clientId, data) {
@@ -108,6 +109,7 @@ function sanitizeVisitPayload(data) {
   return {
     date: data.date,
     phase: PHASES.includes(data.phase) ? data.phase : null,
+    modality: MODALITIES.includes(data.modality) ? data.modality : null,
     spins,
     diameters,
     notes: data.notes || null,

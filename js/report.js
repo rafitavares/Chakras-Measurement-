@@ -219,7 +219,8 @@ export async function generateClientReportPDF(client, visits) {
       const dominant = totals.dominant.map((d) => DOMAIN_LABELS[d]).join(' + ');
       let x = MARGIN;
       const phaseTag = visit.phase === 'before' ? ' (before)' : visit.phase === 'after' ? ' (after)' : '';
-      const row = [formatDate(visit.date) + phaseTag, weeks, formatNumber(totals.nei), String(totals.tndc), dominant];
+      const modalityTag = visit.modality === 'remote' ? ' [remote]' : visit.modality === 'in-person' ? ' [in-person]' : '';
+      const row = [formatDate(visit.date) + phaseTag + modalityTag, weeks, formatNumber(totals.nei), String(totals.tndc), dominant];
       row.forEach((cell, i) => {
         doc.text(cell, x, y);
         x += columns[i].width;

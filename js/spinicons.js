@@ -11,7 +11,7 @@ function svgEl(tag, attrs = {}) {
 }
 
 // Rotation angle (degrees) of the ellipse's long axis for each elliptical sub-type
-const ELLIPSE_ANGLE = { ER: 55, EL: -55, EV: 90, EH: 0 };
+const ELLIPSE_ANGLE = { ER: -55, EL: 55, EV: 90, EH: 0 };
 
 function arrowHead(tipX, tipY, tangentDeg, size) {
   const toRad = (d) => (d * Math.PI) / 180;
@@ -107,8 +107,8 @@ export function buildSpinIcon(code, { size = 36 } = {}) {
   }
   if (code === 'V') { svg.appendChild(straightLineIcon(90)); return svg; }
   if (code === 'H') { svg.appendChild(straightLineIcon(0)); return svg; }
-  if (code === 'R') { svg.appendChild(straightLineIcon(-45)); return svg; }
-  if (code === 'L') { svg.appendChild(straightLineIcon(45)); return svg; }
+  if (code === 'R') { svg.appendChild(straightLineIcon(45)); return svg; }
+  if (code === 'L') { svg.appendChild(straightLineIcon(-45)); return svg; }
 
   const clockwise = !code.startsWith('CC');
   const isRound = code === 'C' || code === 'CC';

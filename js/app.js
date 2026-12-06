@@ -574,6 +574,20 @@ function suggestedPhase() {
 
 const PHASE_LABELS = { before: 'Before treatment', after: 'After treatment' };
 
+// ---------- Treatment modality (remote / in-person) ----------
+
+function getModality() {
+  return document.querySelector('input[name="visit-modality"]:checked')?.value || null;
+}
+
+function setModality(modality) {
+  document.querySelectorAll('input[name="visit-modality"]').forEach((r) => {
+    r.checked = r.value === modality;
+  });
+}
+
+const MODALITY_LABELS = { remote: 'Remote', 'in-person': 'In-person' };
+
 // ---------- Lock ----------
 
 function renderLockState() {
@@ -596,6 +610,7 @@ function renderLockState() {
   document.getElementById('visit-date').disabled = locked;
   document.getElementById('visit-notes').disabled = locked;
   document.querySelectorAll('input[name="visit-phase"]').forEach((r) => { r.disabled = locked; });
+  document.querySelectorAll('input[name="visit-modality"]').forEach((r) => { r.disabled = locked; });
   document.getElementById('btn-save-visit').hidden = locked;
   document.getElementById('btn-delete-visit').hidden = !isSaved || locked;
 }
@@ -633,6 +648,7 @@ function resetVisitForm() {
   visitEdit.savedAt = null;
   document.getElementById('visit-date').value = todayISO();
   setPhase(suggestedPhase());
+  setModality(null);
   document.getElementById('visit-notes').value = '';
   renderReadingUI();
 }
@@ -646,6 +662,7 @@ function openVisitForEdit(visit) {
   visitEdit.savedAt = visit.savedAt || visit.createdAt || null;
   document.getElementById('visit-date').value = visit.date;
   setPhase(visit.phase || null);
+  setModality(visit.modality || null);
   document.getElementById('visit-notes').value = visit.notes || '';
   renderReadingUI();
   switchClientTab('reading');
@@ -665,9 +682,15 @@ document.getElementById('form-visit').addEventListener('submit', (e) => {
     showToast('Choose "Before treatment" or "After treatment".', 'error');
     return;
   }
+  const modality = getModality();
+  if (!modality) {
+    showToast('Choose "Remote" or "In-person".', 'error');
+    return;
+  }
   const data = {
     date: document.getElementById('visit-date').value,
     phase,
+    modality,
     spins: visitEdit.spins,
     diameters: visitEdit.diameters,
     notes: document.getElementById('visit-notes').value,
@@ -726,6 +749,7 @@ function renderHistoryTab() {
 
     const badges = el('div', { class: 'list-item__badges' }, [
       visit.phase ? el('span', { class: `badge badge--phase-${visit.phase}` }, PHASE_LABELS[visit.phase]) : null,
+      visit.modality ? el('span', { class: `badge badge--modality-${visit.modality}` }, MODALITY_LABELS[visit.modality]) : null,
       el('span', { class: 'badge' }, `NEI ${formatNumber(totals.nei)}`),
       el('span', { class: 'badge' }, `TNDC ${totals.tndc}`),
       el('span', { class: `badge badge--${totals.dominant[0].toLowerCase()}` }, dominantText),

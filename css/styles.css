@@ -515,10 +515,14 @@ input:focus, textarea:focus, select:focus {
 }
 .phase-option--before input:checked + span { border-color: #b5651d; background: #fdeee0; color: #b5651d; }
 .phase-option--after input:checked + span { border-color: #2f7a53; background: #e6f4ec; color: #2f7a53; }
+.phase-option--remote input:checked + span { border-color: #2b5a9e; background: #e3edfb; color: #2b5a9e; }
+.phase-option--in-person input:checked + span { border-color: #6a3fa0; background: #f0e6fa; color: #6a3fa0; }
 .phase-option input:focus-visible + span { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .phase-option input:disabled + span { cursor: not-allowed; }
 .badge--phase-before { background: #fdeee0; color: #b5651d; }
 .badge--phase-after { background: #e6f4ec; color: #2f7a53; }
+.badge--modality-remote { background: #e3edfb; color: #2b5a9e; }
+.badge--modality-in-person { background: #f0e6fa; color: #6a3fa0; }
 
 /* ---------- Lock ---------- */
 .lock-bar {
