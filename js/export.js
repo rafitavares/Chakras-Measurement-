@@ -20,7 +20,7 @@ export function exportClientJSON(client, visits) {
   const payload = {
     client: { name: client.name, birthdate: client.birthdate, sex: client.sex, email: client.email, phone: client.phone, complaint: client.complaint },
     visits: visits.map((v) => {
-      const totals = computeVisitTotals(v.spins);
+      const totals = computeVisitTotals(v.spins, v.diameters);
       return {
         date: v.date,
         phase: v.phase || null,
@@ -44,7 +44,7 @@ export function exportClientJSON(client, visits) {
 export function exportClientCSV(client, visits) {
   const header = ['date', 'phase', 'modality', 'saved_at', 'locked', ...CHAKRA_ORDER.map((c) => `spin_${c}`), ...CHAKRA_ORDER.map((c) => `diameter_cm_${c}`), ...CHAKRA_ORDER.map((c) => `diameter_in_${c}`), 'REASON', 'EMOTION', 'WILL', 'NEI', 'TNDC', 'dominant', 'notes'];
   const rows = visits.map((v) => {
-    const t = computeVisitTotals(v.spins);
+    const t = computeVisitTotals(v.spins, v.diameters);
     const cells = [
       v.date,
       v.phase || '',

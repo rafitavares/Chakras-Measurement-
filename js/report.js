@@ -23,8 +23,8 @@ function safeFileName(name) {
 export function computeEvolutionSummary(visits) {
   const first = visits[0];
   const last = visits[visits.length - 1];
-  const firstTotals = computeVisitTotals(first.spins);
-  const lastTotals = computeVisitTotals(last.spins);
+  const firstTotals = computeVisitTotals(first.spins, first.diameters);
+  const lastTotals = computeVisitTotals(last.spins, last.diameters);
 
   const perChakra = CHAKRA_ORDER.map((chakra) => {
     const firstVal = firstTotals.values[chakra] ?? 0;
@@ -214,7 +214,7 @@ export async function generateClientReportPDF(client, visits) {
     visits.forEach((visit, idx) => {
       ensureSpace(16);
       if (y === MARGIN) drawTableHeader(); // redraw header after a page break
-      const totals = computeVisitTotals(visit.spins);
+      const totals = computeVisitTotals(visit.spins, visit.diameters);
       const weeks = idx > 0 && visits[idx - 1].date !== visit.date ? `${weeksBetween(visits[idx - 1].date, visit.date)}` : '—';
       const dominant = totals.dominant.map((d) => DOMAIN_LABELS[d]).join(' + ');
       let x = MARGIN;

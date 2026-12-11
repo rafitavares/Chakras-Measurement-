@@ -83,9 +83,19 @@ export function spinValue(notation) {
   return typeof v === 'number' ? v : null;
 }
 
+// Clockwise spin notations — the only ones whose diameter counts toward the
+// major/minor modifier calculation below (counterclockwise, straight-line
+// and still notations contribute 0 regardless of diameter).
+const CLOCKWISE_CODES = Object.freeze(['C', 'CER', 'CEL', 'CEV', 'CEH', 'CEAS']);
+
+export function isClockwise(notation) {
+  return CLOCKWISE_CODES.includes(notation);
+}
+
 /**
- * Computes the totals for a visit from the chosen notations.
+ * Computes the totals for a visit from the chosen notations and diameters.
  * @param {Object<string,string>} spins - map chakra -> notation (e.g. {"7":"C", "6A":"CCEL", ...})
+ * @param {Object<string,number>} diameters - map chakra -> diameter in cm
  * @returns {{
  *   values: Object<string,number|null>,
  *   totals: {REASON:number, EMOTION:number, WILL:number},
@@ -96,7 +106,7 @@ export function spinValue(notation) {
  *   complete: boolean
  * }}
  */
-export function computeVisitTotals(spins = {}) {
+export function computeVisitTotals(spins = {}, diameters = {}) {
   const values = {};
   for (const chakra of CHAKRA_ORDER) {
     values[chakra] = spinValue(spins[chakra]);
@@ -104,8 +114,16 @@ export function computeVisitTotals(spins = {}) {
 
   const complete = CHAKRA_ORDER.every((ch) => values[ch] !== null);
 
+  // Major/minor modifier: for each chakra spinning clockwise, take the
+  // diameter (in inches) that was picked for it; anything not clockwise
+  // (counterclockwise, straight line, still) or without a diameter counts
+  // as 0. The domain (Reason/Emotion/Will) with the largest sum is the
+  // major modifier, the one with the smallest sum is the minor modifier.
+  const modifierValue = (chakra) =>
+    isClockwise(spins[chakra]) ? (cmToInches(diameters[chakra]) ?? 0) : 0;
+
   const sumGroup = (list) =>
-    list.reduce((acc, ch) => acc + (values[ch] ?? 0), 0);
+    list.reduce((acc, ch) => acc + modifierValue(ch), 0);
 
   const totals = {
     REASON: sumGroup(DOMAIN_GROUPS.REASON),

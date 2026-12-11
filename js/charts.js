@@ -56,7 +56,7 @@ function labelsFromVisits(visits) {
 export function renderDomainChart(canvasEl, visits) {
   destroyIfExists(canvasEl.id);
   const labels = labelsFromVisits(visits);
-  const totalsByVisit = visits.map((v) => computeVisitTotals(v.spins).totals);
+  const totalsByVisit = visits.map((v) => computeVisitTotals(v.spins, v.diameters).totals);
   const chart = new Chart(canvasEl, {
     type: 'line',
     data: {

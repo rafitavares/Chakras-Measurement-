@@ -494,7 +494,7 @@ function buildDiameterPicker() {
 }
 
 function renderSummaryBox() {
-  const result = computeVisitTotals(visitEdit.spins);
+  const result = computeVisitTotals(visitEdit.spins, visitEdit.diameters);
   const box = document.getElementById('visit-summary');
 
   const dominantText = result.dominant.length > 1
@@ -744,7 +744,7 @@ function renderHistoryTab() {
   const descending = [...state.visits].reverse();
   descending.forEach((visit, idxDesc) => {
     const ascIndex = state.visits.length - 1 - idxDesc;
-    const totals = computeVisitTotals(visit.spins);
+    const totals = computeVisitTotals(visit.spins, visit.diameters);
     const dominantText = totals.dominant.map((d) => DOMAIN_LABELS[d]).join(' + ');
 
     const badges = el('div', { class: 'list-item__badges' }, [
