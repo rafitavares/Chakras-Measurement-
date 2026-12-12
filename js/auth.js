@@ -19,11 +19,25 @@ export async function checkAdminCredentials(login, password) {
   return (await sha256Hex(`${user}:${password || ''}`)) === ADMIN_HASH;
 }
 
+// Once the admin logs in successfully, skip asking again for this long.
+// Kept only in memory (a plain module variable), so it is also forgotten
+// the moment the app is closed or reloaded — never written to storage.
+const ADMIN_SESSION_MS = 10 * 60 * 1000;
+let adminSessionUntil = 0;
+
+function hasActiveAdminSession() {
+  return Date.now() < adminSessionUntil;
+}
+
 /**
  * Opens the login dialog (in index.html) and resolves true only when the
- * correct login + password were entered; false if cancelled.
+ * correct login + password were entered; false if cancelled. Skips the
+ * dialog entirely (resolving true right away) while a previous successful
+ * login is still within its 10-minute window.
  */
 export function requestAdminUnlock(message = 'Enter the administrator login to unlock.') {
+  if (hasActiveAdminSession()) return Promise.resolve(true);
+
   const dialog = document.getElementById('dialog-unlock');
   const form = document.getElementById('form-unlock');
   const loginInput = document.getElementById('unlock-login');
@@ -47,6 +61,7 @@ export function requestAdminUnlock(message = 'Enter the administrator login to u
     const onSubmit = async (e) => {
       e.preventDefault();
       if (await checkAdminCredentials(loginInput.value, passInput.value)) {
+        adminSessionUntil = Date.now() + ADMIN_SESSION_MS;
         cleanup(true);
       } else {
         errorEl.hidden = false;
